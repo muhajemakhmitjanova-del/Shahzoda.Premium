@@ -1,0 +1,5 @@
+{% load studio_tags %}<p class="price">
+{% if item.price is None %}{% t "price_missing" %}
+{% elif category == "colors" and not item.price %}{% t "no_surcharge" %}
+{% else %}{% if category == "colors" %}+{% endif %}{{ item.price|num }} {% t "kgs" %} <small>{{ item.unit_code|unit_label }}</small>{% endif %}
+</p>

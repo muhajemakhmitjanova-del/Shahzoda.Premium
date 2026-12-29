@@ -1,0 +1,13 @@
+{% load studio_tags %}
+<div class="contacts">
+  {% if company.phone %}<p><strong>{% t "phone" %}</strong><a href="tel:{{ company.phone|cut:' ' }}">{{ company.phone }}</a></p>{% endif %}
+  {% if company|loc:"address" %}<p><strong>{% t "address" %}</strong>{{ company|loc:"address" }}</p>{% endif %}
+  {% if company|loc:"hours" %}<p><strong>{% t "hours" %}</strong>{{ company|loc:"hours" }}</p>{% endif %}
+  {% if not company.phone and not company.whatsapp_digits and not company.telegram_name and not company|loc:"address" %}
+    <p>{% t "contacts_empty" %}</p>
+  {% endif %}
+  <div class="actions">
+    {% if company.whatsapp_digits %}<a class="button" href="https://wa.me/{{ company.whatsapp_digits }}" target="_blank" rel="noopener">{% t "write_whatsapp" %}</a>{% endif %}
+    {% if company.telegram_name %}<a class="button secondary" href="https://t.me/{{ company.telegram_name }}" target="_blank" rel="noopener">{% t "write_telegram" %}</a>{% endif %}
+  </div>
+</div>

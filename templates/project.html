@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load studio_tags %}
+{% block title %}{{ project|loc:"name" }}{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <p><a class="link" href="{% url 'works' %}">{% t "back_works" %}</a></p>
+  <div class="split">
+    <div class="gallery">
+      {% with photos=project.photos.all %}
+      {% if photos %}
+        <a class="gallery-main" href="{{ photos.0.image.url }}" target="_blank" rel="noopener"><img id="main-photo" src="{{ photos.0.image.url }}" alt="{{ project|loc:'name' }}"></a>
+        {% if photos|length > 1 %}
+        <div class="thumbs">
+          {% for photo in photos %}<button type="button" class="thumb" data-src="{{ photo.image.url }}" aria-label="{% t 'photo' %} {{ forloop.counter }}" {% if forloop.first %}aria-pressed="true"{% endif %}><img src="{{ photo.image.url }}" alt=""></button>{% endfor %}
+        </div>
+        {% endif %}
+      {% else %}<div class="card-image"><span class="placeholder">{% t "no_image" %}</span></div>{% endif %}
+      {% endwith %}
+    </div>
+    <div>
+      {% if project.is_demo %}<span class="badge">{% t "demo_badge" %}</span>{% endif %}
+      <h1>{{ project|loc:"name" }}</h1>
+      <p>{{ project|loc:"description"|linebreaksbr }}</p>
+      <dl class="facts">
+        <dt>{% t "style" %}</dt><dd>{% if project.style %}{{ project.style|loc:"name" }}{% else %}{% t "not_specified" %}{% endif %}</dd>
+        <dt>{% t "fabric" %}</dt><dd>{% if project.fabric %}{{ project.fabric|loc:"name" }}{% else %}{% t "not_specified" %}{% endif %}</dd>
+        <dt>{% t "color" %}</dt><dd>{% if project.color %}<span class="dot" style="background:{{ project.color.hex_code }}"></span>{{ project.color|loc:"name" }}{% else %}{% t "not_specified" %}{% endif %}</dd>
+        <dt>{% t "decorations" %}</dt><dd>{% for d in project.decorations.all %}{{ d|loc:"name" }}{% if not forloop.last %}, {% endif %}{% empty %}{% t "none" %}{% endfor %}</dd>
+        {% if project.width_cm %}<dt>{% t "width" %}</dt><dd>{{ project.width_cm }}</dd>{% endif %}
+        {% if project.height_cm %}<dt>{% t "height" %}</dt><dd>{{ project.height_cm }}</dd>{% endif %}
+        {% if project.windows %}<dt>{% t "windows" %}</dt><dd>{{ project.windows }}</dd>{% endif %}
+      </dl>
+      <a class="button" href="{% url 'calculator' %}?project={{ project.pk }}">{% t "similar" %}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

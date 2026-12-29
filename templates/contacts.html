@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load studio_tags %}
+{% block title %}{% t "contacts_title" %}{% endblock %}
+{% block content %}
+<section class="wrap section narrow center">
+  <h1>{% t "contacts_title" %}</h1>
+  <p>{{ company|loc:"about"|linebreaksbr }}</p>
+  {% include "_contacts.html" %}
+</section>
+{% endblock %}

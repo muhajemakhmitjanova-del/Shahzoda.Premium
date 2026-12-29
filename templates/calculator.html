@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load studio_tags %}
+{% block title %}{% t "calc_title" %}{% endblock %}
+{% block content %}
+<section class="wrap section calc">
+  <h1>{% t "calc_title" %}</h1>
+  <p class="lead">{% t "calc_intro" %}</p>
+  <div class="tabs">
+    <a href="{% url 'calculator' %}" {% if method == "custom" %}aria-current="page"{% endif %}>{% t "method_custom" %}</a>
+    <a href="{% url 'calculator' %}?method=project" {% if method == "project" %}aria-current="page"{% endif %}>{% t "method_project" %}</a>
+  </div>
+
+  {% if method == "project" %}
+    {% if project %}<p class="notice">{% t "from_project" name=project|loc:"name" %}{% if missing %}<br>{% t "project_partial" fields=missing %}{% endif %}</p>{% endif %}
+    <details class="picker" {% if not project %}open{% endif %}>
+      <summary>{% t "pick_project" %}</summary>
+      <div class="picker-grid">
+        {% for p in projects %}
+        <a class="picker-item {% if p.pk == project.pk %}selected{% endif %}" href="{% url 'calculator' %}?project={{ p.pk }}">
+          {% if p.cover %}<img src="{{ p.cover.url }}" alt="" loading="lazy">{% else %}<span class="placeholder">{% t "no_image" %}</span>{% endif %}
+          <span>{{ p|loc:"name" }}</span>
+        </a>
+        {% empty %}<p>{% t "works_empty" %}</p>{% endfor %}
+      </div>
+    </details>
+    {% if not project %}<p class="notice">{% t "choose_project_first" %}</p>{% endif %}
+  {% endif %}
+
+  {% if not available %}<p class="notice">{% t "calc_unavailable" %}</p>{% else %}
+  <form id="calc-form" method="post" action="{% url 'calculator' %}{% if project %}?project={{ project.pk }}{% endif %}" novalidate>
+    {% csrf_token %}
+    {% if project %}<input type="hidden" name="project" value="{{ project.pk }}">{% endif %}
+    {% if errors %}<p class="alert" role="alert">{% t "fix_errors" %}</p>{% endif %}
+
+    <fieldset><legend>{% t "step_style" %}</legend>
+      {% if errors.style %}<p class="error">{{ errors.style }}</p>{% endif %}
+      <div class="choices">
+        {% for item in styles %}
+        <label class="choice"><input type="radio" name="style" value="{{ item.pk }}" {% if values.style == item.pk|stringformat:"s" %}checked{% endif %}>
+          {% if item.image %}<img src="{{ item.image.url }}" alt="" loading="lazy">{% endif %}
+          <span>{{ item|loc:"name" }}</span><small>{% if item.price is None %}{% t "price_missing" %}{% else %}{{ item.price|num }} {% t "kgs" %} {% t "unit_sewing_m2" %}{% endif %}</small>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset><legend>{% t "step_fabric" %}</legend>
+      {% if errors.fabric %}<p class="error">{{ errors.fabric }}</p>{% endif %}
+      <div class="choices">
+        {% for item in fabrics %}
+        <label class="choice"><input type="radio" name="fabric" value="{{ item.pk }}" {% if values.fabric == item.pk|stringformat:"s" %}checked{% endif %}>
+          {% if item.image %}<img src="{{ item.image.url }}" alt="" loading="lazy">{% endif %}
+          <span>{{ item|loc:"name" }}</span><small>{% if item.price is None %}{% t "price_missing" %}{% else %}{{ item.price|num }} {% t "kgs" %} {% t "unit_m2" %}{% endif %}</small>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset><legend>{% t "step_color" %}</legend>
+      {% if errors.color %}<p class="error">{{ errors.color }}</p>{% endif %}
+      <div class="choices compact">
+        {% for item in colors %}
+        <label class="choice"><input type="radio" name="color" value="{{ item.pk }}" {% if values.color == item.pk|stringformat:"s" %}checked{% endif %}>
+          <span class="swatch" style="background:{{ item.hex_code }}"></span>
+          <span>{{ item|loc:"name" }}</span><small>{% if item.price %}+{{ item.price|num }} {% t "kgs" %} {% t "unit_m2" %}{% else %}{% t "no_surcharge" %}{% endif %}</small>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    {% if decorations %}
+    <fieldset><legend>{% t "step_decor" %}</legend>
+      {% if errors.decorations %}<p class="error">{{ errors.decorations }}</p>{% endif %}
+      <div class="options">
+        {% for item in decorations %}
+        <div class="option">
+          <label><input type="checkbox" name="decorations" value="{{ item.pk }}" {% if item.pk|stringformat:"s" in values.decorations %}checked{% endif %}>
+            {% if item.image %}<img src="{{ item.image.url }}" alt="" loading="lazy">{% endif %}
+            <span>{{ item|loc:"name" }}<small>{% if item.price is None %}{% t "price_missing" %}{% else %}{{ item.price|num }} {% t "kgs" %} {{ item.unit|unit_label }}{% endif %}</small></span></label>
+          {% if item.unit == "piece" %}<label class="qty">{% t "quantity" %}<input type="number" min="1" max="50" name="qty_{{ item.pk }}" value="{{ values.qty|get:item.pk|default:'1' }}"></label>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endif %}
+
+    <fieldset><legend>{% t "step_size" %}</legend>
+      <div class="sizes">
+        <label>{% t "width" %}<input type="text" inputmode="numeric" name="width" value="{{ values.width }}" placeholder="200">{% if errors.width %}<span class="error">{{ errors.width }}</span>{% endif %}</label>
+        <label>{% t "height" %}<input type="text" inputmode="numeric" name="height" value="{{ values.height }}" placeholder="270">{% if errors.height %}<span class="error">{{ errors.height }}</span>{% endif %}</label>
+        <label>{% t "windows" %}<input type="text" inputmode="numeric" name="windows" value="{{ values.windows }}">{% if errors.windows %}<span class="error">{{ errors.windows }}</span>{% endif %}</label>
+      </div>
+    </fieldset>
+
+    {% if services %}
+    <fieldset><legend>{% t "step_services" %}</legend>
+      {% if errors.services %}<p class="error">{{ errors.services }}</p>{% endif %}
+      <div class="options">
+        {% for item in services %}
+        <div class="option"><label><input type="checkbox" name="services" value="{{ item.pk }}" {% if item.pk|stringformat:"s" in values.services %}checked{% endif %}>
+          <span>{{ item|loc:"name" }}<small>{% if item.price is None %}{% t "price_missing" %}{% else %}{{ item.price|num }} {% t "kgs" %} {{ item.unit|unit_label }}{% endif %}</small></span></label></div>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endif %}
+
+    <button class="button wide" type="submit">{% t "calculate" %}</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

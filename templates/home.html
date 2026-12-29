@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static studio_tags %}
+{% block content %}
+<section class="hero wrap">
+  <div class="hero-text">
+    <p class="eyebrow">{% t "tagline" %}</p>
+    <h1>{{ company|loc:"hero_title" }}</h1>
+    <p>{{ company|loc:"hero_text" }}</p>
+    <div class="actions">
+      <a class="button" href="{% url 'calculator' %}">{% t "hero_calc" %}</a>
+      <a class="button secondary" href="{% url 'works' %}">{% t "hero_works" %}</a>
+    </div>
+  </div>
+  <figure class="hero-photo">
+    <img src="{% if company.hero_image %}{{ company.hero_image.url }}{% else %}{% static 'img/curtains.png' %}{% endif %}" alt="{% t 'tagline' %}">
+  </figure>
+</section>
+
+<section class="wrap section narrow center">
+  <h2>{% t "about_title" %}</h2>
+  <p>{{ company|loc:"about"|linebreaksbr }}</p>
+</section>
+
+{% if preview %}
+<section class="wrap section">
+  <div class="section-head"><h2>{% t "catalog_preview" %}</h2><a class="link" href="{% url 'catalog' %}">{% t "all_catalog" %}</a></div>
+  <div class="grid four">
+    {% for key, item in preview %}
+    <a class="card" href="{% url 'catalog_category' key %}">
+      <span class="card-image">{% if item.image %}<img src="{{ item.image.url }}" alt="" loading="lazy">{% elif key == "colors" %}<span class="swatch-large" style="background:{{ item.hex_code }}"></span>{% else %}<span class="placeholder">{% t "no_image" %}</span>{% endif %}</span>
+      <span class="card-body"><strong>{% t key %}</strong><span>{{ item|loc:"name" }}</span></span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if featured %}
+<section class="wrap section">
+  <div class="section-head"><h2>{% t "featured" %}</h2><a class="link" href="{% url 'works' %}">{% t "all_works" %}</a></div>
+  <div class="grid three">{% for project in featured %}{% include "_project_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="band">
+  <div class="wrap center">
+    <h2>{% t "calc_cta_title" %}</h2>
+    <p>{% t "calc_cta_text" %}</p>
+    <a class="button" href="{% url 'calculator' %}">{% t "hero_calc" %}</a>
+  </div>
+</section>
+
+<section class="wrap section narrow center">
+  <h2>{% t "contacts_title" %}</h2>
+  {% include "_contacts.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load studio_tags %}
+{% block title %}{% t "works_title" %}{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <h1>{% t "works_title" %}</h1>
+  <div class="grid three">
+    {% for project in projects %}{% include "_project_card.html" %}{% empty %}<p>{% t "works_empty" %}</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

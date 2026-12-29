@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load studio_tags %}
+{% block title %}{% t "result_title" %}{% endblock %}
+{% block content %}
+<section class="wrap section result">
+  <p class="logo result-brand">Shahzoda<span>.Premium</span></p>
+  <h1>{% t "result_title" %}</h1>
+  <p class="lead">{% t "date" %}: {{ view.date }}</p>
+  {% if photo_url %}<figure><img src="{{ photo_url }}" alt=""><figcaption>{{ caption }}</figcaption></figure>{% endif %}
+
+  <h2>{% t "characteristics" %}</h2>
+  <dl class="facts">{% for name, value in view.characteristics %}<dt>{{ name }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+  <h2>{% t "measurements" %}</h2>
+  <dl class="facts">{% for name, value in view.measurements %}<dt>{{ name }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+
+  <h2>{% t "breakdown" %}</h2>
+  <table class="breakdown">
+    <thead><tr><th>{% t "item" %}</th><th>{% t "qty" %}</th><th>{% t "unit_price" %}</th><th>{% t "amount" %}</th></tr></thead>
+    <tbody>
+      {% for line in view.lines %}
+      <tr><td data-label="{% t 'item' %}">{{ line.label }}</td><td data-label="{% t 'qty' %}">{{ line.quantity }}</td><td data-label="{% t 'unit_price' %}">{{ line.price }}</td><td data-label="{% t 'amount' %}">{{ line.amount }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="total"><span>{{ view.total_label }}</span><strong>{{ view.total }}</strong></p>
+  {% if not view.complete %}<p class="alert">{% t "incomplete" %}</p>{% endif %}
+  <p class="notice">{% t "disclaimer" %}</p>
+
+  <div class="actions result-actions">
+    <button type="button" class="button" id="copy-button" data-ok="{% t 'copied' %}" data-fail="{% t 'copy_failed' %}">{% t "copy" %}</button>
+    <a class="button" href="{% url 'result_pdf' calc.pk %}">{% t "pdf" %}</a>
+    <a class="button secondary" href="{{ share_whatsapp }}" target="_blank" rel="noopener">{% t "share_wa" %}</a>
+    <a class="button secondary" href="{{ share_telegram }}" target="_blank" rel="noopener">{% t "share_tg" %}</a>
+    <button type="button" class="button secondary" id="share-button" hidden>{% t "share_other" %}</button>
+    <a class="button secondary" href="{% url 'calculator' %}">{% t "new_calc" %}</a>
+  </div>
+  <p id="copy-status" role="status"></p>
+  {% if send_whatsapp or company.telegram_name %}
+  <div class="actions">
+    {% if send_whatsapp %}<a class="link" href="{{ send_whatsapp }}" target="_blank" rel="noopener">{% t "send_wa" %}</a>{% endif %}
+    {% if company.telegram_name %}<a class="link" href="https://t.me/{{ company.telegram_name }}" target="_blank" rel="noopener">{% t "send_tg" %}</a> <small>{% t "send_tg_hint" %}</small>{% endif %}
+  </div>
+  {% endif %}
+  <details class="text-version"><summary>{% t "text_version" %}</summary>
+    <textarea id="calc-text" rows="18" readonly>{{ text }}</textarea>
+  </details>
+</section>
+{% endblock %}

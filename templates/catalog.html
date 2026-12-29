@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load studio_tags %}
+{% block title %}{% t category %}{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <h1>{% t "catalog_title" %}</h1>
+  <div class="tabs">
+    {% for key in categories %}<a href="{% url 'catalog_category' key %}" {% if key == category %}aria-current="page"{% endif %}>{% t key %}</a>{% endfor %}
+  </div>
+  <div class="grid three">
+    {% for item in items %}
+    <article class="card">
+      <div class="card-image">
+        {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item|loc:'name' }}" loading="lazy">
+        {% elif category == "colors" %}<span class="swatch-large" style="background:{{ item.hex_code }}"></span>
+        {% else %}<span class="placeholder">{% t "no_image" %}</span>{% endif %}
+      </div>
+      <div class="card-body">
+        <h2 class="h3">{% if category == "colors" %}<span class="dot" style="background:{{ item.hex_code }}"></span>{% endif %}{{ item|loc:"name" }}</h2>
+        <p>{{ item|loc:"description" }}</p>
+        {% include "_item_price.html" %}
+        <a class="button small secondary" href="{% url 'calculator' %}?{{ param }}={{ item.pk }}">{% t "choose_in_calc" %}</a>
+      </div>
+    </article>
+    {% empty %}<p>{% t "empty_category" %}</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

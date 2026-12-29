@@ -1,0 +1,44 @@
+{% load static studio_tags %}<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% t "tagline" %}{% endblock %} — Shahzoda.Premium</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+<a class="skip" href="#main">{% t "skip" %}</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="logo" href="{% url 'home' %}">Shahzoda<span>.Premium</span><small>{% t "tagline" %}</small></a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="nav">{% t "menu" %}</button>
+    <nav id="nav" class="nav">
+      {% with page=request.resolver_match.url_name %}
+      <a href="{% url 'home' %}" {% if page == "home" %}aria-current="page"{% endif %}>{% t "nav_home" %}</a>
+      <a href="{% url 'catalog' %}" {% if page == "catalog" or page == "catalog_category" %}aria-current="page"{% endif %}>{% t "nav_catalog" %}</a>
+      <a href="{% url 'works' %}" {% if page == "works" or page == "project" %}aria-current="page"{% endif %}>{% t "nav_works" %}</a>
+      <a href="{% url 'calculator' %}" {% if page == "calculator" or page == "result" %}aria-current="page"{% endif %}>{% t "nav_calculator" %}</a>
+      <a href="{% url 'contacts' %}" {% if page == "contacts" %}aria-current="page"{% endif %}>{% t "nav_contacts" %}</a>
+      {% endwith %}
+    </nav>
+    <form class="lang" method="post" action="{% url 'set_language' %}" aria-label="{% t 'language' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button name="language" value="ru" lang="ru" title="Русский" {% if lang == "ru" %}aria-pressed="true"{% endif %}>RU</button>
+      <button name="language" value="ky" lang="ky" title="Кыргызча" {% if lang == "ky" %}aria-pressed="true"{% endif %}>KG</button>
+    </form>
+  </div>
+</header>
+{% if company.demo_mode %}<p class="demo-banner">{% t "demo_notice" %}</p>{% endif %}
+<main id="main">{% block content %}{% endblock %}</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="logo">Shahzoda<span>.Premium</span></p>
+    <p>{% t "footer_note" %}</p>
+    <p>{% if company.phone %}<a href="tel:{{ company.phone|cut:' ' }}">{{ company.phone }}</a>{% endif %}</p>
+  </div>
+</footer>
+<script src="{% static 'js/site.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">Shahzoda.Premium</a></div>
+{% endblock %}
+{% block userlinks %}
+<a href="{% url 'home' %}">{% if LANGUAGE_CODE == "ky" %}Сайтты ачуу{% else %}Открыть сайт{% endif %}</a> /
+<form method="post" action="{% url 'set_language' %}" style="display:inline">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button name="language" value="ru" style="background:none;border:0;color:inherit;cursor:pointer">RU</button>
+  <button name="language" value="ky" style="background:none;border:0;color:inherit;cursor:pointer">KY</button>
+</form> /
+{% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">{% translate "Change password" %}</a> /{% endif %}
+<form id="logout-form" method="post" action="{% url 'admin:logout' %}" style="display:inline">{% csrf_token %}
+  <button type="submit">{% translate "Log out" %}</button>
+</form>
+{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  :root { --primary:#8a6d4f; --secondary:#4a3528; --accent:#e8d3a2; --header-bg:#4a3528; --header-color:#fbf7ef;
+          --breadcrumbs-bg:#8a6d4f; --button-bg:#8a6d4f; --button-hover-bg:#6f5640; --default-button-bg:#4a3528;
+          --default-button-hover-bg:#2f2119; --link-fg:#6f5130; --link-hover-color:#4a3528; }
+</style>
+{% endblock %}
